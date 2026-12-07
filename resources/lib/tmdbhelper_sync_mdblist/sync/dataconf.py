@@ -83,23 +83,51 @@ class ConfigureEpisodeDataItem:
     def enum(self):
         return self.base['number']
 
+    @cached_property
+    def last_watched_at(self):
+        return self.get_last_watched_at()
+
+    def get_last_watched_at(self):
+        return self.item['last_watched_at']
+
+    def get_show(self):
+        return {'seasons': {}, 'last_watched_at': self.last_watched_at}
+
     def get_episode(self):
         return {
             'number': self.enum, 'plays': 1,
-            'last_watched_at': self.item['last_watched_at'],
+            'last_watched_at': self.last_watched_at,
         }
 
 
 class ConfigureEpisodeData:
+    """
+    Feed order is not guaranteed so keep the latest watch for shows and episodes
+    MDbList timestamps share one UTC ISO-8601 format so compare them as strings
+    """
+
     def __init__(self):
         self.shows = {}
 
+    @staticmethod
+    def update_last_watched_at(entry, data):
+        entry['last_watched_at'] = max(entry['last_watched_at'], data.last_watched_at)
+
+    def update_show(self, data):
+        show = self.shows.setdefault(data.tmdb, data.get_show())
+        show['show'] = data.show
+        self.update_last_watched_at(show, data)
+        return show
+
+    def update_episode(self, show, data):
+        season = show['seasons'].setdefault(data.snum, {})
+        episode = season.setdefault(data.enum, data.get_episode())
+        self.update_last_watched_at(episode, data)
+
     def add_item(self, item):
         data = ConfigureEpisodeDataItem(item)
-        show = self.shows.setdefault(data.tmdb, {'seasons': {}})
-        show.update(show=data.show, last_watched_at=item['last_watched_at'])
-        season = show['seasons'].setdefault(data.snum, {})
-        season.setdefault(data.enum, data.get_episode())
+        show = self.update_show(data)
+        self.update_episode(show, data)
 
     def get_finalised_show(self, show):
         return {
