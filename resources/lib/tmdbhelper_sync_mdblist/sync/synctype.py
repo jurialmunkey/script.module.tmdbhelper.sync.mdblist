@@ -47,7 +47,7 @@ class SyncPlayback(MDbListDataTypeEpisodesInShows):
 
 
 class SyncNextEpisodes(MDbListDataType):
-    keys = ('next_episode_id', 'next_episode_aired_at', 'last_watched_at', 'aired_episodes', )
+    keys = ('next_episode_id', 'next_episode_aired_at', 'aired_episodes', )
     last_activities_key = 'watched_at'
     method = 'upnext'
     sync_kwgs = {}
