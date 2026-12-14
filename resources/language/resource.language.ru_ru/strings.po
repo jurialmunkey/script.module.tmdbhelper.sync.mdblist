@@ -42,11 +42,6 @@ msgctxt "#32516"
 msgid "MDbList API credentials not found."
 msgstr "Учетные данные MDbList API не найдены."
 
-#: /resources/lib/tmdbhelper_sync_mdblist/actions/like.py /resources/lib/tmdbhelper_sync_mdblist/actions/userlist.py
-msgctxt "#32517"
-msgid "Add your personal MDbList API key in TMDbHelper settings."
-msgstr "Добавьте персональный ключ MDbList API в настройки TMDbHelper."
-
 #: /resources/lib/tmdbhelper_sync_mdblist/actions/userlist.py
 msgctxt "#32518"
 msgid "No static lists found for current MDbList user."
